@@ -1,0 +1,51 @@
+# Dependencies
+
+node_modules/
+.pnpm-store/
+.npm/
+
+# Environment variables
+
+.env
+.env.*
+!.env.example
+
+# Next.js
+
+.next/
+out/
+
+# Production
+
+dist/
+build/
+
+# Logs
+
+*.log
+logs/
+
+# Tests / Coverage
+
+coverage/
+.nyc_output/
+
+# IDE / Editors
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+.idea/
+*.iml
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# Temporary files
+
+*.tmp
+*.temp
+*.swp
