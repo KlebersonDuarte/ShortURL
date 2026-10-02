@@ -1,8 +1,27 @@
+"use client";
+
+import { useState } from "react";
+
+
 import Navbar from "../components/Navbar";
 //import UrlResultCard from "../components/UrlResultCard";
 import Footer from "../components/Footer";
 
+import {shortenUrl} from "../lib/api";
+
 export default function Home() {
+  
+  const [url, setUrl] = useState("");
+
+  const handleShortenUrl = async () =>{
+   try {
+     const shortUrl = await shortenUrl(url);
+     console.log("URL encurtada:", shortUrl);
+   } catch (error) {
+     console.error("Erro ao encurtar a URL:", error);
+   }
+  }
+
   return (
     <main className="page">
       <Navbar />
@@ -32,10 +51,13 @@ export default function Home() {
               <input
                 id="url"
                 type="text"
-                placeholder="https://exemplo.com/minha-url-muito-grande..."
-              />
+                placeholder="https://exemple.com/long-url"
+                maxLength={2048}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                />
 
-              <button>Encurtar URL</button>
+              <button onClick={handleShortenUrl}>Encurtar URL</button>
             </div>
           </div>
 
