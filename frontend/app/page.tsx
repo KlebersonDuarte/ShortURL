@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from "react";
 
-import Navbar from "../components/Navbar";
+import Navbar from "../components/Navbar/Navbar";
 import UrlResultCard from "../components/UrlResultCard/UrlResultCard";
-import Footer from "../components/Footer";
+import Footer from "../components/Footer/Footer";
 
 import { shortenUrl } from "../lib/api";
+
+import "./page.css";
 
   type ShortenedUrl = {
     longUrl: string;
