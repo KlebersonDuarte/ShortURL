@@ -1,26 +1,49 @@
 "use client";
 
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
 
 import Navbar from "../components/Navbar";
-//import UrlResultCard from "../components/UrlResultCard";
+import UrlResultCard from "../components/UrlResultCard/UrlResultCard";
 import Footer from "../components/Footer";
 
-import {shortenUrl} from "../lib/api";
+import { shortenUrl } from "../lib/api";
+
+  type ShortenedUrl = {
+    longUrl: string;
+    shortCode: string;
+    shortUrl: string;
+  };
 
 export default function Home() {
-  
-  const [url, setUrl] = useState("");
 
-  const handleShortenUrl = async () =>{
-   try {
-     const shortUrl = await shortenUrl(url);
-     console.log("URL encurtada:", shortUrl);
-   } catch (error) {
-     console.error("Erro ao encurtar a URL:", error);
-   }
-  }
+
+  const [url, setUrl] = useState("");
+  const [urls, setUrls] = useState<ShortenedUrl[]>([]);
+
+  useEffect(() => {
+    const storedUrls = JSON.parse(
+      localStorage.getItem("shortenedUrls") || "[]",
+    );
+
+    setUrls(storedUrls);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("shortenedUrls", JSON.stringify(urls));
+  }, [urls]);
+
+  const handleShortenUrl = async () => {
+    try {
+      const shortUrl = await shortenUrl(url);
+      console.log("URL encurtada:", shortUrl);
+
+      setUrls((prevUrls) => [...prevUrls, shortUrl]);
+
+      setUrl("");
+    } catch (error) {
+      console.error("Erro ao encurtar a URL:", error);
+    }
+  };
 
   return (
     <main className="page">
@@ -55,7 +78,7 @@ export default function Home() {
                 maxLength={2048}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                />
+              />
 
               <button onClick={handleShortenUrl}>Encurtar URL</button>
             </div>
@@ -63,11 +86,13 @@ export default function Home() {
 
           <section className="results-section">
             <div className="results-header">
-              <span className="results-count">0 links</span>
+              <span className="results-count">{urls.length} links</span>
             </div>
 
             <div className="results-list">
-              {/* TODO: Renderizar os UrlResultCard aqui */}
+              {urls.map((item) => (
+                <UrlResultCard key={item.shortCode} url={item} />
+              ))}
             </div>
           </section>
         </div>

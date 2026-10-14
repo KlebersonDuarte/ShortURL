@@ -1,9 +1,15 @@
-const API_BACK_URL = process.env.API_BACK_URL;
+const NEXT_PUBLIC_URL = process.env.NEXT_PUBLIC_URL;
 
-export async function shortenUrl(longUrl: string): Promise<string> {
+type ShortenedUrl = {
+  longUrl: string;
+  shortCode: string;
+  shortUrl: string;
+};
+
+export async function shortenUrl(longUrl: string): Promise<ShortenedUrl> {
     
     try {
-    const response = await fetch(`${API_BACK_URL}/shorten`, {
+    const response = await fetch(`${NEXT_PUBLIC_URL}/shorten`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -15,7 +21,7 @@ if (!response.ok) {
   throw new Error("Error registering user");
 }
     const data = await response.json();
-    return data.shortUrl;
+    return data;
 }catch (error) {
     console.error('Erro ao encurtar a URL:', error);
     throw error;
