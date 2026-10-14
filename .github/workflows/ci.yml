@@ -1,0 +1,169 @@
+name: CI - ShortURL
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-shorturl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint + tests with PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: shorturl
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shorturl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      PORT: 3001
+      BASE_URL: http://127.0.0.1:3001
+      FRONTEND_URL: http://localhost:3000
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: shorturl
+      DB_USER: postgres
+      DB_PASSWORD: ci_password
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Dependency audit (warn only)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+      - name: Integration tests
+        run: npm test
+
+  frontend:
+    name: Frontend (lint + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    env:
+      NEXT_PUBLIC_URL: http://localhost:3001
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Build (Next.js)
+        run: npm run build
+
+  docker:
+    name: Docker (build images + smoke test)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create .env for docker compose
+        run: |
+          cat > .env <<'ENV'
+          POSTGRES_DB=shorturl
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=ci_password
+          FRONTEND_URL=http://localhost:3000
+          BASE_URL=http://localhost:3001
+          ENV
+
+      - name: Build and start the whole stack
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Smoke test (health, create, redirect)
+        run: |
+          set -euo pipefail
+
+          echo "1) Health"
+          curl -fsS http://localhost:3001/health
+
+          echo
+          echo "2) Create a short URL"
+          RESPONSE=$(curl -fsS -X POST http://localhost:3001/shorten \
+            -H 'Content-Type: application/json' \
+            -d '{"longUrl":"https://example.com/ci-smoke-test"}')
+          echo "$RESPONSE"
+          CODE=$(echo "$RESPONSE" | jq -r .shortCode)
+
+          echo "3) Redirect (expected 302 to the original URL)"
+          curl -s -o /dev/null -D - "http://localhost:3001/$CODE" | tee /tmp/headers.txt
+          grep -qi '^location: https://example.com/ci-smoke-test' /tmp/headers.txt
+
+          echo "4) Frontend is serving"
+          curl -fsS -o /dev/null http://localhost:3000
+
+          echo "5) The URL survives a backend restart (it lives in PostgreSQL)"
+          docker compose restart backend
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null http://localhost:3001/health && break
+            sleep 2
+          done
+          curl -s -o /dev/null -D - "http://localhost:3001/$CODE" | grep -qi '^location: https://example.com/ci-smoke-test'
+
+          echo "Smoke test OK"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
