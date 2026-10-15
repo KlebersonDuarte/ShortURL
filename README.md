@@ -67,6 +67,8 @@ To reset everything, run `docker compose down -v`.
 
 Requires Node.js 22+ and a running PostgreSQL.
 
+> **First time?** `node_modules` is not part of the repository, so run `npm install` inside **both** `backend/` and `frontend/` before starting them. Without it the editor shows red errors on every import and the apps will not start. (With Docker you can skip this: the images install everything themselves.)
+
 **1. Create the database and the table**
 
 ```bash
@@ -195,6 +197,11 @@ ShortURL/
 └── .env.example
 ```
 
+### More documentation
+
+- [`backend/README.md`](backend/README.md): how a request travels through the API, endpoints and design decisions
+- [`frontend/README.md`](frontend/README.md): pages, styling conventions and configuration
+
 ### Styling conventions
 
 - `app/globals.css` is the **master** stylesheet: design tokens (CSS variables) and base styles only.
@@ -211,12 +218,17 @@ npm test        # needs PostgreSQL and the DB_* variables
 npm run lint
 ```
 
-Quickest way to get a database for the tests:
+No PostgreSQL installed? Start a throwaway one with Docker and point the tests at it:
 
 ```bash
-docker compose up -d db
-DB_PASSWORD=change_me npm test
+docker run --rm -d --name shorturl-test-db -p 5433:5432 \
+  -e POSTGRES_DB=shorturl -e POSTGRES_PASSWORD=test postgres:16-alpine
+# wait a few seconds for PostgreSQL to start, then:
+DB_PORT=5433 DB_PASSWORD=test npm test
+docker stop shorturl-test-db
 ```
+
+More details in [`backend/README.md`](backend/README.md#tests).
 
 ## CI/CD
 
