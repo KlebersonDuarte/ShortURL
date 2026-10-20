@@ -1,8 +1,0 @@
-CREATE DATABASE shorturl;
-
-CREATE TABLE urls (
-    id SERIAL PRIMARY KEY,
-    short_code VARCHAR(20) NOT NULL UNIQUE,
-    long_url TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
