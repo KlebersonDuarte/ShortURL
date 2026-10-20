@@ -1,0 +1,70 @@
+name: Release - ShortURL
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version to publish (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-shorturl
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish Docker images and GitHub Release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: write
+      packages: write
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push images
+        run: |
+          set -euo pipefail
+
+          # Image names must be lowercase
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+
+          for SERVICE in backend frontend; do
+            IMAGE="ghcr.io/${OWNER}/shorturl-${SERVICE}"
+            docker build -t "${IMAGE}:${TAG}" -t "${IMAGE}:latest" "./${SERVICE}"
+            docker push "${IMAGE}:${TAG}"
+            docker push "${IMAGE}:latest"
+          done
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+          else
+            gh release create "$TAG" \
+              --title "ShortURL $TAG" \
+              --generate-notes \
+              --target "$GITHUB_SHA"
+          fi
