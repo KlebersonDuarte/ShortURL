@@ -1,0 +1,36 @@
+.footer {
+  min-height: 150px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 35px 7%;
+
+  border-top: 1px solid var(--border);
+
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--text);
+  font-weight: 700;
+}
+
+.footer-logo span {
+  color: var(--primary-hover);
+}
+
+@media (max-width: 750px) {
+  .footer {
+    flex-direction: column;
+    gap: 15px;
+
+    text-align: center;
+  }
+}

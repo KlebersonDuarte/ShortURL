@@ -1,6 +1,8 @@
+import "./style.css";
+
 export default function Footer() {
   return (
-    <footer>
+    <footer className="footer">
       <div className="footer-logo">
         <span>↗</span>
         ShortURL
