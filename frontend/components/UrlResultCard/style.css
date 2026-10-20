@@ -1,0 +1,71 @@
+.url-result-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+
+  width: 100%;
+  padding: 20px;
+
+  background: #0a1628;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+
+  box-sizing: border-box;
+}
+
+.url-result-card > div {
+  min-width: 0;
+}
+
+.url-result-card span {
+  display: block;
+  margin-bottom: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.url-result-card p,
+.url-result-card a {
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.url-result-card p {
+  color: #e2e8f0;
+}
+
+.url-result-card a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.url-result-card a:hover {
+  text-decoration: underline;
+}
+
+.results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.results-count {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .url-result-card {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
