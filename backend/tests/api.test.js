@@ -2,8 +2,6 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-// Integration tests: they need a running PostgreSQL (see README / docker compose).
-// Values below are only defaults for local runs; CI passes its own through env.
 process.env.PORT ??= "3911";
 process.env.BASE_URL ??= `http://127.0.0.1:${process.env.PORT}`;
 process.env.FRONTEND_URL ??= "http://localhost:3000";
@@ -25,11 +23,17 @@ const post = (body) =>
 before(async () => {
   ({ default: pool } = await import("../database/connection.js"));
 
-  // Make sure the table exists (the schema file is idempotent)
   const schema = await readFile(new URL("../database/schema.sql", import.meta.url), "utf8");
-  await pool.query(schema);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await pool.query(schema);
+      break;
+    } catch (error) {
+      if (attempt >= 90) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
 
-  // Importing index.js starts the server
   await import("../index.js");
   await new Promise((resolve) => setTimeout(resolve, 300));
 });
@@ -67,7 +71,6 @@ test("POST /shorten stores the URL in PostgreSQL", async () => {
   assert.equal(body.shortCode.length, 8);
   assert.equal(body.shortUrl, `${process.env.BASE_URL}/${body.shortCode}`);
 
-  // The row really is in the database (not in memory)
   const { rows } = await pool.query("SELECT long_url FROM urls WHERE short_code = $1", [
     body.shortCode,
   ]);
