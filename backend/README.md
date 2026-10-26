@@ -130,7 +130,6 @@ No PostgreSQL installed? Start a throwaway one with Docker and point the tests a
 ```bash
 docker run --rm -d --name shorturl-test-db -p 5433:5432 \
   -e POSTGRES_DB=shorturl -e POSTGRES_PASSWORD=test postgres:16-alpine
-# wait a few seconds for PostgreSQL to start, then:
 DB_PORT=5433 DB_PASSWORD=test npm test
 docker stop shorturl-test-db
 ```
