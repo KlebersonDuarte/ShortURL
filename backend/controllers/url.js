@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import { saveUrl } from "../services/urlService.js";
 import { validateLongUrl } from "../validators/url.js";
 import dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const UNIQUE_VIOLATION = "23505";
 const MAX_ATTEMPTS = 5;
@@ -23,8 +23,6 @@ export async function shortenUrl(req, res) {
   }
 
   try {
-    // short_code is UNIQUE: in the (very unlikely) case of a collision
-    // we simply generate another code and try again.
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const shortCode = nanoid(8);
 

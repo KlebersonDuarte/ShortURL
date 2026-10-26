@@ -1,12 +1,10 @@
 import pg from "pg";
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const { Pool } = pg;
 
-// A pool keeps a few connections open and reuses them between requests,
-// instead of opening a new connection to PostgreSQL on every request.
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,

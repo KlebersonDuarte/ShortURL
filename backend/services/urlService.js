@@ -1,8 +1,5 @@
 import pool from "../database/connection.js";
 
-// Parameterized queries ($1, $2) keep user input out of the SQL text,
-// which protects against SQL injection.
-
 export async function saveUrl(shortCode, longUrl) {
   const result = await pool.query(
     `

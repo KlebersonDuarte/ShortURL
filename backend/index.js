@@ -8,7 +8,7 @@ import shortenRouter from "./routes/shortUrl.js";
 import pool from "./database/connection.js";
 
 const app = express();
-dotenv.config();
+dotenv.config({ quiet: true });
 
 app.use(express.json());    
 app.use(cors({
