@@ -22,17 +22,23 @@ export default function Home() {
   const [url, setUrl] = useState("");
   const [urls, setUrls] = useState<ShortenedUrl[]>([]);
 
+  // Saving waits for the first load; otherwise the initial empty list overwrites the stored
+  // history (React StrictMode runs effects twice in development).
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+
   useEffect(() => {
     const storedUrls = JSON.parse(
       localStorage.getItem("shortenedUrls") || "[]",
     );
 
     setUrls(storedUrls);
+    setHistoryLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!historyLoaded) return;
     localStorage.setItem("shortenedUrls", JSON.stringify(urls));
-  }, [urls]);
+  }, [urls, historyLoaded]);
 
   const handleShortenUrl = async () => {
     try {

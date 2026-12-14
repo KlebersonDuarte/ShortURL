@@ -18,7 +18,8 @@ export async function shortenUrl(longUrl: string): Promise<ShortenedUrl> {
     });
 
 if (!response.ok) {
-  throw new Error("Error registering user");
+  const body = await response.json().catch(() => null);
+  throw new Error(body?.error ?? "Não foi possível encurtar a URL");
 }
     const data = await response.json();
     return data;

@@ -113,3 +113,26 @@ test("a stored URL survives a lookup by a brand new connection pool", async () =
     await freshPool.end();
   }
 });
+
+test("POST /shorten without a JSON body returns 400, not 500", async () => {
+  const res = await fetch(`${BASE}/shorten`, { method: "POST" });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: "URL não informada" });
+});
+
+test("malformed JSON returns a JSON 400 instead of an HTML error page", async () => {
+  const res = await fetch(`${BASE}/shorten`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{not json",
+  });
+  assert.equal(res.status, 400);
+  assert.match(res.headers.get("content-type"), /application\/json/);
+  assert.deepEqual(await res.json(), { error: "JSON inválido" });
+});
+
+test("responses carry security headers and hide the framework", async () => {
+  const res = await fetch(`${BASE}/health`);
+  assert.equal(res.headers.get("x-powered-by"), null);
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+});

@@ -8,7 +8,7 @@ const UNIQUE_VIOLATION = "23505";
 const MAX_ATTEMPTS = 5;
 
 export async function shortenUrl(req, res) {
-  const { longUrl } = req.body;
+  const { longUrl } = req.body ?? {};
 
   if (!longUrl) {
     return res.status(400).json({
