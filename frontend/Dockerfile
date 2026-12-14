@@ -1,13 +1,13 @@
 # ---- ShortURL frontend (Next.js, standalone output) ----
 
 # 1) Install dependencies
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # 2) Build
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 # NEXT_PUBLIC_* variables are inlined at build time, so the API address the
@@ -21,7 +21,7 @@ COPY . .
 RUN npm run build
 
 # 3) Run (small image: only the standalone server + static files)
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
